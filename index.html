@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOREST LOG | 나의 캠핑 기록</title>
+    
+    <!-- Tailwind CSS CDN 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind 커스텀 테마 설정 -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        forest: {
+                            50: '#f2f7f4',
+                            100: '#e1ede6',
+                            200: '#c5dccf',
+                            300: '#9cc3ae',
+                            400: '#6fa389',
+                            500: '#4c866b',
+                            600: '#396b54',
+                            700: '#2e5544',
+                            800: '#264438',
+                            900: '#1f382e',
+                            950: '#11201a',
+                        },
+                        campfire: {
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                        },
+                        sand: {
+                            50: '#faf8f5',
+                            100: '#f3efe6',
+                            200: '#e6decb',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-sand-50 text-stone-800 dark:bg-stone-950 dark:text-stone-100 font-sans antialiased transition-colors duration-300 overflow-x-hidden">
+
+    <!-- ==================== 상단 네비게이션 바 ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-sand-50/85 dark:bg-stone-950/85 backdrop-blur-md border-b border-stone-200/70 dark:border-stone-800/80 transition-colors duration-300">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- 로고 영역 -->
+                <a href="#home" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-forest-700 dark:bg-forest-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+                        <!-- 텐트 아이콘 SVG -->
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 20h18L12 4 3 20z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 13v7"></path>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-bold text-base tracking-tight text-forest-900 dark:text-forest-100 leading-none">FOREST LOG</span>
+                        <span class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">나의 캠핑 아카이브</span>
+                    </div>
+                </a>
+
+                <!-- 데스크톱 메뉴 -->
+                <nav class="hidden md:flex items-center gap-1">
+                    <a href="#about" class="px-3.5 py-2 rounded-lg text-sm font-medium text-stone-600 hover:text-forest-700 hover:bg-forest-50 dark:text-stone-300 dark:hover:text-forest-300 dark:hover:bg-stone-800 transition-colors">소개</a>
+                    <a href="#logs" class="px-3.5 py-2 rounded-lg text-sm font-medium text-stone-600 hover:text-forest-700 hover:bg-forest-50 dark:text-stone-300 dark:hover:text-forest-300 dark:hover:bg-stone-800 transition-colors">캠핑 로그</a>
+                    <a href="#gear" class="px-3.5 py-2 rounded-lg text-sm font-medium text-stone-600 hover:text-forest-700 hover:bg-forest-50 dark:text-stone-300 dark:hover:text-forest-300 dark:hover:bg-stone-800 transition-colors">나의 장비</a>
+                    <a href="#checklist" class="px-3.5 py-2 rounded-lg text-sm font-medium text-stone-600 hover:text-forest-700 hover:bg-forest-50 dark:text-stone-300 dark:hover:text-forest-300 dark:hover:bg-stone-800 transition-colors">체크리스트</a>
+                    <a href="#guestbook" class="px-3.5 py-2 rounded-lg text-sm font-medium text-stone-600 hover:text-forest-700 hover:bg-forest-50 dark:text-stone-300 dark:hover:text-forest-300 dark:hover:bg-stone-800 transition-colors">방명록</a>
+                </nav>
+
+                <!-- 우측 액션 버튼 (나이트 모드 토글 & 모바일 메뉴) -->
+                <div class="flex items-center gap-2">
+                    <button id="theme-toggle" type="button" aria-label="테마 전환" class="p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-amber-400 transition-colors" title="낮/밤 캠핑 모드 전환">
+                        <!-- 해 아이콘 (다크모드일 때 표시) -->
+                        <svg id="sun-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                        </svg>
+                        <!-- 달 아이콘 (라이트모드일 때 표시) -->
+                        <svg id="moon-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                        </svg>
+                    </button>
+
+                    <!-- 모바일 햄버거 버튼 -->
+                    <button id="mobile-menu-btn" type="button" aria-label="메뉴 열기" class="md:hidden p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 모바일 드롭다운 메뉴 -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-stone-200 dark:border-stone-800 bg-sand-50 dark:bg-stone-950 px-4 py-3 space-y-1">
+            <a href="#about" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-forest-50 dark:hover:bg-stone-800">소개</a>
+            <a href="#logs" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-forest-50 dark:hover:bg-stone-800">캠핑 로그</a>
+            <a href="#gear" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-forest-50 dark:hover:bg-stone-800">나의 장비</a>
+            <a href="#checklist" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-forest-50 dark:hover:bg-stone-800">체크리스트</a>
+            <a href="#guestbook" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-forest-50 dark:hover:bg-stone-800">방명록</a>
+        </div>
+    </header>
+
+    <!-- ==================== 히어로 섹션 ==================== -->
+    <section id="home" class="relative pt-24 pb-16 sm:pt-32 sm:pb-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="relative rounded-3xl overflow-hidden shadow-xl bg-forest-950 min-h-[460px] sm:min-h-[520px] flex items-end">
+                <!-- 배경 이미지 -->
+                <img 
+                    src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1600&q=80" 
+                    alt="숲속 캠핑 텐트 풍경" 
+                    onerror="this.onerror=null; this.src='https://placehold.co/1600x900/1f382e/f3efe6?text=FOREST+LOG+CAMPING';"
+                    class="absolute inset-0 w-full h-full object-cover opacity-75"
+                >
+                <!-- 가독성을 위한 그라데이션 오버레이 -->
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/40 to-transparent"></div>
+
+                <!-- 히어로 텍스트 콘텐츠 -->
+                <div class="relative z-10 p-6 sm:p-10 lg:p-14 w-full">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-amber-200 text-xs sm:text-sm font-medium mb-4">
+                        <span class="w-2 h-2 rounded-full bg-campfire-400 animate-pulse"></span>
+                        사계절 자연 속으로 떠나는 기록
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight max-w-3xl">
+                        장작 타는 소리와<br>
+                        <span class="text-amber-300">별빛 아래의 여유</span>를 기록합니다
+                    </h1>
+                    <p class="mt-4 text-sm sm:text-base lg:text-lg text-stone-200 max-w-2xl leading-relaxed">
+                        도심의 소음을 잠시 내려두고 숲과 바다, 산으로 떠나는 개인 캠핑 다이어리입니다. 
+                        다녀온 캠핑장 후기부터 아끼는 장비 리스트, 준비물 체크리스트까지 한곳에 담았습니다.
+                    </p>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <a href="#logs" class="px-6 py-3.5 rounded-xl bg-campfire-500 hover:bg-campfire-600 text-white font-semibold text-sm sm:text-base shadow-lg shadow-campfire-500/25 transition-all hover:-translate-y-0.5">
+                            캠핑 기록 둘러보기
+                        </a>
+                        <a href="#checklist" class="px-6 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-semibold text-sm sm:text-base transition-all">
+                            캠핑 체크리스트 열기
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 캠퍼 통계 요약 카드 -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mt-6">
+                <div class="bg-white dark:bg-stone-900 rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 shadow-sm">
+                    <p class="text-xs font-medium text-stone-500 dark:text-stone-400">누적 출정 횟수</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-forest-800 dark:text-forest-300 mt-1"><span id="stat-camps">42</span><span class="text-base font-normal text-stone-500 ml-1">회</span></p>
+                </div>
+                <div class="bg-white dark:bg-stone-900 rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 shadow-sm">
+                    <p class="text-xs font-medium text-stone-500 dark:text-stone-400">방문한 지역</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-forest-800 dark:text-forest-300 mt-1">18<span class="text-base font-normal text-stone-500 ml-1">곳</span></p>
+                </div>
+                <div class="bg-white dark:bg-stone-900 rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 shadow-sm">
+                    <p class="text-xs font-medium text-stone-500 dark:text-stone-400">주력 스타일</p>
+                    <p class="text-xl sm:text-2xl font-bold text-stone-800 dark:text-stone-100 mt-2">미니멀 & 솔캠</p>
+                </div>
+                <div class="bg-white dark:bg-stone-900 rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 shadow-sm">
+                    <p class="text-xs font-medium text-stone-500 dark:text-stone-400">가장 좋아하는 계절</p>
+                    <p class="text-xl sm:text-2xl font-bold text-campfire-500 mt-2">늦가을 / 동계</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 캠퍼 소개 섹션 ==================== -->
+    <section id="about" class="py-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-white dark:bg-stone-900 rounded-3xl p-6 sm:p-10 border border-stone-200/80 dark:border-stone-800 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- 프로필 이미지 -->
+                <div class="lg:col-span-4 flex justify-center">
+                    <div class="relative w-56 h-56 sm:w-64 sm:h-64 rounded-3xl overflow-hidden shadow-md border-4 border-sand-100 dark:border-stone-800">
+                        <img 
+                            src="https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=600&q=80" 
+                            alt="캠퍼 프로필 이미지" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/600x600/396b54/ffffff?text=Camper+Profile';"
+                            class="w-full h-full object-cover"
+                        >
+                    </div>
+                </div>
+                <!-- 소개 텍스트 -->
+                <div class="lg:col-span-8 space-y-4 text-center lg:text-left">
+                    <span class="inline-block px-3 py-1 rounded-full bg-forest-100 dark:bg-forest-900/50 text-forest-800 dark:text-forest-300 text-xs font-semibold tracking-wide">ABOUT CAMPER</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white">안녕하세요, 숲을 사랑하는 캠퍼입니다.</h2>
+                    <p class="text-stone-600 dark:text-stone-300 leading-relaxed text-sm sm:text-base">
+                        주말이면 트렁크에 텐트와 커피 드리퍼를 싣고 훌쩍 떠나는 것을 좋아합니다. 
+                        거창한 장비보다는 자연에 흔적을 남기지 않는 <strong class="text-forest-700 dark:text-forest-400">LNT(Leave No Trace)</strong> 캠핑을 지향하며, 
+                        이른 아침 안개 낀 숲속에서 마시는 핸드드립 커피 한 잔을 최고의 행복으로 여깁니다.
+                    </p>
+                    <div class="pt-2 flex flex-wrap justify-center lg:justify-start gap-2">
+                        <span class="px-3.5 py-1.5 rounded-xl bg-sand-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-medium">#LNT캠핑</span>
+                        <span class="px-3.5 py-1.5 rounded-xl bg-sand-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-medium">#불멍러버</span>
+                        <span class="px-3.5 py-1.5 rounded-xl bg-sand-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-medium">#모닝핸드드립</span>
+                        <span class="px-3.5 py-1.5 rounded-xl bg-sand-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-medium">#동계캠핑</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 캠핑 로그 (갤러리 & 일지) 섹션 ==================== -->
+    <section id="logs" class="py-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            <!-- 섹션 헤더 -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="text-xs font-bold tracking-wider text-campfire-500 uppercase">CAMPING DIARY</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mt-1">나의 캠핑 로그</h2>
+                    <p class="text-sm text-stone-500 dark:text-stone-400 mt-1">카드를 클릭하면 상세한 캠핑 일지와 추천 포인트를 볼 수 있습니다.</p>
+                </div>
+                <button id="open-add-log-btn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 dark:bg-forest-600 dark:hover:bg-forest-500 text-white text-sm font-semibold shadow-sm transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    새 기록 작성하기
+                </button>
+            </div>
+
+            <!-- 카테고리 필터 버튼 -->
+            <div id="log-filters" class="flex flex-wrap gap-2 mb-8">
+                <button data-filter="all" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium bg-forest-700 text-white shadow-sm transition-colors">전체</button>
+                <button data-filter="솔로캠핑" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:bg-forest-50 dark:hover:bg-stone-800 transition-colors">솔로캠핑</button>
+                <button data-filter="오토캠핑" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:bg-forest-50 dark:hover:bg-stone-800 transition-colors">오토캠핑</button>
+                <button data-filter="백패킹" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:bg-forest-50 dark:hover:bg-stone-800 transition-colors">백패킹</button>
+                <button data-filter="동계캠핑" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:bg-forest-50 dark:hover:bg-stone-800 transition-colors">동계캠핑</button>
+            </div>
+
+            <!-- 캠핑 로그 카드 그리드 (JS로 렌더링) -->
+            <div id="log-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 동적 카드가 여기에 삽입됩니다 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 나의 캠핑 장비 섹션 ==================== -->
+    <section id="gear" class="py-16 px-4 sm:px-6 lg:px-8 bg-sand-100/70 dark:bg-stone-900/50 transition-colors">
+        <div class="max-w-6xl mx-auto">
+            <div class="mb-8">
+                <span class="text-xs font-bold tracking-wider text-forest-700 dark:text-forest-400 uppercase">GEAR LOCKER</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mt-1">애정하는 캠핑 장비</h2>
+                <p class="text-sm text-stone-500 dark:text-stone-400 mt-1">직접 사용해보고 만족도가 높았던 핵심 장비들을 정리했습니다.</p>
+            </div>
+
+            <!-- 장비 카테고리 탭 -->
+            <div id="gear-tabs" class="flex flex-wrap gap-2 mb-6">
+                <button data-gear-cat="all" class="gear-tab px-4 py-2 rounded-xl text-sm font-medium bg-stone-900 dark:bg-white text-white dark:text-stone-900 transition-colors">전체</button>
+                <button data-gear-cat="텐트/타프" class="gear-tab px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors">텐트/타프</button>
+                <button data-gear-cat="침낭/매트" class="gear-tab px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors">침낭/매트</button>
+                <button data-gear-cat="화로/조리" class="gear-tab px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors">화로/조리</button>
+                <button data-gear-cat="조명/소품" class="gear-tab px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors">조명/소품</button>
+            </div>
+
+            <!-- 장비 리스트 그리드 -->
+            <div id="gear-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- JS로 렌더링 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 인터랙티브 캠핑 체크리스트 섹션 ==================== -->
+    <section id="checklist" class="py-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white dark:bg-stone-900 rounded-3xl p-6 sm:p-10 border border-stone-200/80 dark:border-stone-800 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="text-xs font-bold tracking-wider text-campfire-500 uppercase">PACKING LIST</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mt-1">출정 전 체크리스트</h2>
+                        <p class="text-sm text-stone-500 dark:text-stone-400 mt-1">빠뜨린 장비가 없는지 하나씩 체크해 보세요. (자동 저장됩니다)</p>
+                    </div>
+                    <button id="reset-checklist-btn" type="button" class="self-start sm:self-center px-4 py-2 rounded-xl text-xs font-medium text-stone-600 dark:text-stone-300 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition-colors">
+                        체크 초기화
+                    </button>
+                </div>
+
+                <!-- 진행률 바 -->
+                <div class="mb-6">
+                    <div class="flex justify-between text-xs font-semibold mb-2">
+                        <span class="text-forest-700 dark:text-forest-400">패킹 진행률</span>
+                        <span id="checklist-progress-text" class="text-stone-700 dark:text-stone-300">0% (0/0)</span>
+                    </div>
+                    <div class="w-full h-3 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden">
+                        <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-forest-600 to-campfire-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 새 항목 추가 폼 -->
+                <form id="add-checklist-form" class="flex gap-2 mb-6">
+                    <input 
+                        type="text" 
+                        id="new-checklist-input" 
+                        placeholder="챙겨야 할 준비물을 입력하세요 (예: 여분 가스, 블루투스 스피커)" 
+                        class="flex-1 px-4 py-3 rounded-xl bg-sand-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 dark:text-white"
+                        required
+                    >
+                    <button type="submit" class="px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold transition-colors whitespace-nowrap">
+                        추가
+                    </button>
+                </form>
+
+                <!-- 체크리스트 아이템 컨테이너 -->
+                <ul id="checklist-items" class="space-y-2.5">
+                    <!-- JS로 렌더링 -->
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 캠핑 방명록 섹션 ==================== -->
+    <section id="guestbook" class="py-16 px-4 sm:px-6 lg:px-8 bg-sand-100/70 dark:bg-stone-900/50 transition-colors">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold tracking-wider text-forest-700 dark:text-forest-400 uppercase">GUESTBOOK</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mt-1">캠퍼 방명록</h2>
+                <p class="text-sm text-stone-500 dark:text-stone-400 mt-2">추천하고 싶은 캠핑장이나 따뜻한 인사말을 남겨주세요!</p>
+            </div>
+
+            <!-- 방명록 작성 폼 -->
+            <form id="guestbook-form" class="bg-white dark:bg-stone-900 rounded-3xl p-6 border border-stone-200/80 dark:border-stone-800 shadow-sm mb-8 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="gb-name" class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5">닉네임</label>
+                        <input type="text" id="gb-name" placeholder="예: 불멍하는곰" required class="w-full px-4 py-2.5 rounded-xl bg-sand-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 dark:text-white">
+                    </div>
+                    <div>
+                        <label for="gb-spot" class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5">추천 캠핑장 (선택)</label>
+                        <input type="text" id="gb-spot" placeholder="예: 강원도 인제 자작나무 숲" class="w-full px-4 py-2.5 rounded-xl bg-sand-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 dark:text-white">
+                    </div>
+                </div>
+                <div>
+                    <label for="gb-message" class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5">메시지</label>
+                    <textarea id="gb-message" rows="3" placeholder="안캠 즐캠 하세요!" required class="w-full px-4 py-2.5 rounded-xl bg-sand-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 dark:text-white resize-none"></textarea>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-campfire-500 hover:bg-campfire-600 text-white text-sm font-semibold shadow-sm transition-colors">
+                        방명록 남기기
+                    </button>
+                </div>
+            </form>
+
+            <!-- 방명록 리스트 -->
+            <div id="guestbook-list" class="space-y-4">
+                <!-- JS로 렌더링 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 푸터 ==================== -->
+    <footer class="py-12 px-4 sm:px-6 lg:px-8 border-t border-stone-200 dark:border-stone-800 bg-sand-50 dark:bg-stone-950">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-forest-900 dark:text-forest-200">FOREST LOG</span>
+                <span class="text-stone-400">|</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">© 2026 My Personal Camping Archive. Leave No Trace.</span>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-stone-500 dark:text-stone-400">
+                <a href="#home" class="hover:text-forest-700 dark:hover:text-forest-300 transition-colors">맨 위로 ↑</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== 캠핑 로그 상세 보기 모달 ==================== -->
+    <div id="log-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-stone-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200 dark:border-stone-800">
+            <div class="relative h-64 sm:h-72">
+                <img id="modal-img" src="" alt="캠핑 상세 사진" class="w-full h-full object-cover">
+                <button id="close-detail-modal" type="button" aria-label="닫기" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-stone-950/60 hover:bg-stone-950/80 text-white flex items-center justify-center backdrop-blur-sm transition-colors">
+                    ✕
+                </button>
+                <span id="modal-category" class="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-campfire-500 text-white text-xs font-semibold"></span>
+            </div>
+            <div class="p-6 sm:p-8 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400">
+                    <span id="modal-location" class="font-medium text-forest-700 dark:text-forest-400"></span>
+                    <span id="modal-date"></span>
+                </div>
+                <h3 id="modal-title" class="text-2xl font-bold text-stone-900 dark:text-white"></h3>
+                <p id="modal-content" class="text-stone-600 dark:text-stone-300 leading-relaxed text-sm sm:text-base whitespace-pre-line"></p>
+                
+                <div class="p-4 rounded-2xl bg-sand-50 dark:bg-stone-800/70 border border-stone-200/70 dark:border-stone-700">
+                    <p class="text-xs font-semibold text-forest-800 dark:text-forest-300 mb-1">💡 캠핑장 한 줄 팁</p>
+                    <p id="modal-tip" class="text-xs sm:text-sm text-stone-600 dark:text-stone-300"></p>
+                </div>
+
+                <div class="pt-4 flex items-center justify-between border-t border-stone-100 dark:border-stone-800">
+                    <button id="modal-like-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-sm font-semibold hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors">
+                        <span>❤️</span> 좋아요 <span id="modal-likes">0</span>
+                    </button>
+                    <span id="modal-rating" class="text-sm font-semibold text-amber-500"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 새 캠핑 기록 작성 모달 ==================== -->
+    <div id="add-log-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-stone-900 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200 dark:border-stone-800 p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold text-stone-900 dark:text-white">새 캠핑 기록 작성</h3>
+                <button id="close-add-modal" type="button" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 flex items-center justify-center hover:bg-stone-200 dark:hover:bg-stone-700">✕</button>
+            </div>
+            <form id="add-log-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">제목</label>
+                    <input type="text" id="new-log-title" required placeholder="예: 가평 잣나무 숲속의 평온한 밤" class="w-full px-4 py-2.5 rounded-xl bg-sand-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm dark:text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">카테고리</label>
+                        <select id="new-log-category" class="w-full px-3 py-2.5 rounded-xl bg-sand-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm dark:text-white">
+                            <option value="솔로캠핑">솔로캠핑</option>
+                            <option value="오토캠핑">오토캠핑</option>
+                            <option value="백패킹">백패킹</option>
+                            <option value="동계캠핑">동계캠핑</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">날짜</label>
+                        <input type="date" id="new-log-date" required class="w-full px-3 py-2.5 rounded-xl bg-sand-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm dark:text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">지역 / 캠핑장 이름</label>
+                    <input type="text" id="new-log-location" required placeholder="예: 경기도 가평군" class="w-full px-4 py-2.5 rounded-xl bg-sand-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">캠핑 일기</label>
+                    <textarea id="new-log-content" rows="4" required placeholder="그날의 날씨, 음식, 기억에 남는 순간을 적어보세요." class="w-full px-4 py-2.5 rounded-xl bg-sand-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm dark:text-white resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">캠핑장 한 줄 팁</label>
+                    <input type="text" id="new-log-tip" placeholder="예: C구역이 그늘이 많고 조용합니다." class="w-full px-4 py-2.5 rounded-xl bg-sand-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm dark:text-white">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-semibold text-sm shadow-sm transition-colors">
+                    기록 저장하기
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 커스텀 토스트 알림 (alert 대체) ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-stone-900 dark:bg-white text-white dark:text-stone-900 text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        알림 메시지
+    </div>
+
+    <!-- ==================== 자바스크립트 로직 ==================== -->
+    <script>
+        // ==========================================
+        // 1. 초기 Mock 데이터 정의
+        // ==========================================
+        const DEFAULT_LOGS = [
+            {
+                id: 1,
+                title: "강원도 인제 자작나무 숲 아래 솔로캠핑",
+                category: "솔로캠핑",
+                date: "2026-11-14",
+                location: "강원도 인제군",
+                image: "https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=900&q=80",
+                summary: "하얀 자작나무 사이로 쏟아지는 늦가을 햇살과 고요한 불멍의 시간.",
+                content: "금요일 오후 반차를 내고 부지런히 인제로 달렸습니다. 해가 지기 전 피칭을 마치고 화로대에 참나무 장작을 피우니 세상 부러울 게 없더군요.\n\n밤에는 기온이 영하로 떨어졌지만 따뜻한 뱅쇼 한 잔과 함께 별을 보며 완벽한 휴식을 취했습니다.",
+                tip: "일교차가 크니 핫팩과 침낭 라이너를 꼭 챙기세요. 데크 사이트는 팩다운 시 오징어팩이 필수입니다.",
+                rating: 5,
+                likes: 24
+            },
+            {
+                id: 2,
+                title: "태안 바다 노을이 한눈에 보이는 오토캠핑",
+                category: "오토캠핑",
+                date: "2026-10-03",
+                location: "충남 태안군",
+                image: "https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=900&q=80",
+                summary: "파도 소리를 BGM 삼아 구워 먹은 바지락 술찜과 붉은 서해 노을.",
+                content: "오랜만에 바다가 보고 싶어 서해안으로 향했습니다. 텐트 문을 열면 바로 수평선이 보이는 명당 사이트를 예약하는 데 성공!\n\n해 질 녘 하늘이 보라색과 주황색으로 물드는 순간은 사진으로도 다 담기지 않을 만큼 압도적이었습니다.",
+                tip: "바닷바람이 강할 때가 많아 타프 스트링과 30cm 이상 단조팩을 넉넉히 준비하는 것이 좋습니다.",
+                rating: 4.8,
+                likes: 19
+            },
+            {
+                id: 3,
+                title: "운해가 발아래 펼쳐진 선자령 백패킹",
+                category: "백패킹",
+                date: "2026-09-19",
+                location: "강원도 평창군",
+                image: "https://images.unsplash.com/photo-1537905569824-f89f14cceb68?auto=format&fit=crop&w=900&q=80",
+                summary: "14kg 배낭을 메고 오른 정상에서 마주한 황홀한 일출과 운해.",
+                content: "능선을 따라 불어오는 시원한 가을바람을 맞으며 천천히 걸었습니다. 땀이 식을 때쯤 펼쳐진 드넓은 초원과 풍력발전기가 장관이었습니다.\n\n새벽 5시 반, 텐트 지퍼를 열자마자 마주한 붉은 일출과 운해 덕분에 무거운 배낭의 피로가 단번에 사라졌습니다.",
+                tip: "정상 부근은 바람이 매우 강합니다. 방풍 재킷과 4계절용 자립 텐트를 추천합니다.",
+                rating: 5,
+                likes: 31
+            },
+            {
+                id: 4,
+                title: "함박눈 내리던 밤, 포천 설중 동계캠핑",
+                category: "동계캠핑",
+                date: "2026-01-24",
+                location: "경기도 포천시",
+                image: "https://images.unsplash.com/photo-1517824806704-9040b037703b?auto=format&fit=crop&w=900&q=80",
+                summary: "텐트 위로 사각사각 눈 쌓이는 소리와 따뜻한 난로 위 군고구마.",
+                content: "동계 캠핑의 꽃은 역시 설중 캠핑이죠. 밤새 소리 없이 내린 눈 덕분에 아침에 일어나니 온 세상이 하얀 겨울왕국으로 변해 있었습니다.\n\n등유 난로 위에 올려둔 군고구마 냄새와 뜨거운 어묵탕은 겨울에만 누릴 수 있는 최고의 호사였습니다.",
+                tip: "난로 사용 시 일산화탄소 경보기 2개 이상 필수! 상단 벤틸레이션은 항상 열어두세요.",
+                rating: 4.9,
+                likes: 42
+            }
+        ];
+
+        const GEAR_ITEMS = [
+            { name: "초경량 2인용 알파인 텐트", brand: "NEMO", category: "텐트/타프", weight: "1.4kg", rating: "★★★★★", review: "설치가 5분이면 끝나고 결로가 적어 솔로/백패킹 주력으로 사용 중입니다." },
+            { name: "면혼방 렉타 타프 M", brand: "Snow Peak", category: "텐트/타프", weight: "4.2kg", rating: "★★★★★", review: "차광력이 뛰어나고 비 오는 날 빗소리가 아주 아늑하게 들립니다." },
+            { name: "구스다운 800FP 동계 침낭", brand: "Rab", category: "침낭/매트", weight: "1.1kg", rating: "★★★★★", review: "영하 10도에서도 포근하게 숙면할 수 있게 해주는 든든한 침낭." },
+            { name: "R-value 4.5 에어매트", brand: "Therm-a-Rest", category: "침낭/매트", weight: "580g", rating: "★★★★☆", review: "바닥 냉기를 완벽히 차단해 주어 사계절 내내 사용합니다." },
+            { name: "접이식 티타늄 화로대", brand: "Belmont", category: "화로/조리", weight: "420g", rating: "★★★★★", review: "불멍 효율이 최고이고 수납 부피가 책 한 권 크기라 정말 편합니다." },
+            { name: "티타늄 싱글 머그 450", brand: "Snow Peak", category: "화로/조리", weight: "70g", rating: "★★★★★", review: "가볍고 직화도 가능해서 모닝커피 끓여 마실 때 빠지지 않습니다." },
+            { name: "LED 감성 호롱불 랜턴", brand: "Barebones", category: "조명/소품", weight: "380g", rating: "★★★★☆", review: "따뜻한 전구색 조명이 사이트 분위기를 한층 부드럽게 만들어 줍니다." },
+            { name: "경량 알루미늄 체어", brand: "Helinox", category: "조명/소품", weight: "890g", rating: "★★★★★", review: "오래 앉아 있어도 허리가 편하고 튼튼한 캠핑의 영원한 스테디셀러." }
+        ];
+
+        const DEFAULT_CHECKLIST = [
+            { id: 1, text: "텐트, 폴대, 팩 & 망치", checked: true },
+            { id: 2, text: "침낭, 에어매트 & 베개", checked: true },
+            { id: 3, text: "화로대, 장작 & 토치/라이터", checked: false },
+            { id: 4, text: "버너, 이소가스 & 코펠/식기류", checked: false },
+            { id: 5, text: "메인 랜턴 & 보조배터리", checked: false },
+            { id: 6, text: "핸드드립 커피 세트 & 원두", checked: true },
+            { id: 7, text: "쓰레기봉투 (LNT 실천용)", checked: false }
+        ];
+
+        const DEFAULT_GUESTBOOK = [
+            { id: 1, name: "숲속의다람쥐", spot: "홍천 가리산 자연휴양림", message: "사진 색감이 너무 따뜻하네요! 자작나무 숲 솔캠 사진 보고 저도 이번 주말 떠나고 싶어졌어요.", date: "2026-11-28" },
+            { id: 2, name: "별빛캠퍼", spot: "강릉 안반데기", message: "체크리스트가 정말 유용하네요. 항상 안캠 즐캠 하시길 응원합니다!", date: "2026-12-02" }
+        ];
+
+        // ==========================================
+        // 2. 상태 관리 (localStorage 연동 + 안전 처리)
+        // ==========================================
+        function loadStorage(key, fallback) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function saveStorage(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {
+                // 스토리지 제한 환경에서도 에러 없이 동작
+            }
+        }
+
+        let campLogs = loadStorage('forest_logs', DEFAULT_LOGS);
+        let checklist = loadStorage('forest_checklist', DEFAULT_CHECKLIST);
+        let guestbook = loadStorage('forest_guestbook', DEFAULT_GUESTBOOK);
+        let currentLogFilter = 'all';
+        let currentGearFilter = 'all';
+        let activeModalLogId = null;
+
+        // ==========================================
+        // 3. 유틸리티: 커스텀 토스트 메시지
+        // ==========================================
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2500);
+        }
+
+        // XSS 방지를 위한 간단한 HTML 이스케이프 함수
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // ==========================================
+        // 4. 테마(다크/라이트 모드) & 모바일 메뉴
+        // ==========================================
+        const htmlEl = document.documentElement;
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+
+        function applyTheme(isDark) {
+            if (isDark) {
+                htmlEl.classList.add('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            } else {
+                htmlEl.classList.remove('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            }
+        }
+
+        // 초기 테마 설정
+        const savedTheme = loadStorage('forest_theme', null);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(savedTheme !== null ? savedTheme : prefersDark);
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isNowDark = !htmlEl.classList.contains('dark');
+            applyTheme(isNowDark);
+            saveStorage('forest_theme', isNowDark);
+            showToast(isNowDark ? '🌙 나이트 캠핑 모드로 전환되었습니다.' : '☀️ 포레스트 데이 모드로 전환되었습니다.');
+        });
+
+        // 모바일 메뉴 토글
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // ==========================================
+        // 5. 캠핑 로그 렌더링 및 인터랙션
+        // ==========================================
+        function renderLogs() {
+            const grid = document.getElementById('log-grid');
+            const filtered = currentLogFilter === 'all' 
+                ? campLogs 
+                : campLogs.filter(log => log.category === currentLogFilter);
+
+            // 누적 출정 횟수 통계 업데이트 (기본 38 + 현재 로그 수)
+            document.getElementById('stat-camps').textContent = 38 + campLogs.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-stone-500 dark:text-stone-400">해당 카테고리의 캠핑 기록이 아직 없습니다.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(log => `
+                <article onclick="openLogDetail(${log.id})" class="group cursor-pointer bg-white dark:bg-stone-900 rounded-3xl overflow-hidden border border-stone-200/80 dark:border-stone-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                    <div class="relative h-52 overflow-hidden bg-stone-200 dark:bg-stone-800">
+                        <img 
+                            src="${escapeHtml(log.image)}" 
+                            alt="${escapeHtml(log.title)}" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x600/2e5544/ffffff?text=CAMPING+LOG';"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-stone-950/65 backdrop-blur-sm text-white text-xs font-medium">
+                            ${escapeHtml(log.category)}
+                        </span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 mb-2">
+                            <span class="font-medium text-forest-700 dark:text-forest-400">📍 ${escapeHtml(log.location)}</span>
+                            <span>${escapeHtml(log.date)}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-stone-900 dark:text-white group-hover:text-forest-700 dark:group-hover:text-forest-300 transition-colors line-clamp-1">
+                            ${escapeHtml(log.title)}
+                        </h3>
+                        <p class="mt-2 text-sm text-stone-600 dark:text-stone-400 line-clamp-2 flex-1">
+                            ${escapeHtml(log.summary)}
+                        </p>
+                        <div class="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between text-xs">
+                            <span class="text-amber-500 font-semibold">★ ${log.rating}</span>
+                            <span class="text-stone-500 dark:text-stone-400">❤️ ${log.likes}</span>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // 로그 필터 이벤트
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLogFilter = btn.dataset.filter;
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:bg-forest-50 dark:hover:bg-stone-800 transition-colors';
+                });
+                btn.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-medium bg-forest-700 text-white shadow-sm transition-colors';
+                renderLogs();
+            });
+        });
+
+        // 상세 모달 열기/닫기
+        const detailModal = document.getElementById('log-detail-modal');
+        window.openLogDetail = function(id) {
+            const log = campLogs.find(l => l.id === id);
+            if (!log) return;
+            activeModalLogId = id;
+
+            const imgEl = document.getElementById('modal-img');
+            imgEl.src = log.image;
+            imgEl.onerror = function() {
+                this.onerror = null;
+                this.src = 'https://placehold.co/800x600/2e5544/ffffff?text=CAMPING+LOG';
+            };
+            document.getElementById('modal-category').textContent = log.category;
+            document.getElementById('modal-location').textContent = '📍 ' + log.location;
+            document.getElementById('modal-date').textContent = log.date;
+            document.getElementById('modal-title').textContent = log.title;
+            document.getElementById('modal-content').textContent = log.content;
+            document.getElementById('modal-tip').textContent = log.tip || '자연에 흔적을 남기지 않는 즐거운 캠핑 되세요!';
+            document.getElementById('modal-likes').textContent = log.likes;
+            document.getElementById('modal-rating').textContent = '★ ' + log.rating + ' / 5.0';
+
+            detailModal.classList.remove('hidden');
+            detailModal.classList.add('flex');
+        };
+
+        document.getElementById('close-detail-modal').addEventListener('click', () => {
+            detailModal.classList.add('hidden');
+            detailModal.classList.remove('flex');
+        });
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal) {
+                detailModal.classList.add('hidden');
+                detailModal.classList.remove('flex');
+            }
+        });
+
+        // 상세 모달 좋아요 버튼
+        document.getElementById('modal-like-btn').addEventListener('click', () => {
+            const log = campLogs.find(l => l.id === activeModalLogId);
+            if (!log) return;
+            log.likes += 1;
+            document.getElementById('modal-likes').textContent = log.likes;
+            saveStorage('forest_logs', campLogs);
+            renderLogs();
+            showToast('❤️ 이 캠핑 기록에 좋아요를 눌렀습니다!');
+        });
+
+        // 새 기록 작성 모달
+        const addLogModal = document.getElementById('add-log-modal');
+        document.getElementById('open-add-log-btn').addEventListener('click', () => {
+            // 오늘 날짜 기본값 설정
+            document.getElementById('new-log-date').value = new Date().toISOString().split('T')[0];
+            addLogModal.classList.remove('hidden');
+            addLogModal.classList.add('flex');
+        });
+        document.getElementById('close-add-modal').addEventListener('click', () => {
+            addLogModal.classList.add('hidden');
+            addLogModal.classList.remove('flex');
+        });
+        addLogModal.addEventListener('click', (e) => {
+            if (e.target === addLogModal) {
+                addLogModal.classList.add('hidden');
+                addLogModal.classList.remove('flex');
+            }
+        });
+
+        // 새 기록 저장
+        document.getElementById('add-log-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('new-log-title').value.trim();
+            const category = document.getElementById('new-log-category').value;
+            const date = document.getElementById('new-log-date').value;
+            const location = document.getElementById('new-log-location').value.trim();
+            const content = document.getElementById('new-log-content').value.trim();
+            const tip = document.getElementById('new-log-tip').value.trim();
+
+            const sampleImages = [
+                "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=80",
+                "https://images.unsplash.com/photo-1496545672447-f699b503d270?auto=format&fit=crop&w=900&q=80",
+                "https://images.unsplash.com/photo-1487730116645-74489c95b41b?auto=format&fit=crop&w=900&q=80"
+            ];
+
+            const newLog = {
+                id: Date.now(),
+                title,
+                category,
+                date,
+                location,
+                image: sampleImages[Math.floor(Math.random() * sampleImages.length)],
+                summary: content.length > 65 ? content.slice(0, 65) + '...' : content,
+                content,
+                tip: tip || '여유로운 마음가짐이 최고의 캠핑 장비입니다.',
+                rating: 5,
+                likes: 1
+            };
+
+            campLogs.unshift(newLog);
+            saveStorage('forest_logs', campLogs);
+            renderLogs();
+
+            e.target.reset();
+            addLogModal.classList.add('hidden');
+            addLogModal.classList.remove('flex');
+            showToast('🏕️ 새로운 캠핑 기록이 저장되었습니다!');
+        });
+
+        // ==========================================
+        // 6. 나의 캠핑 장비 렌더링
+        // ==========================================
+        function renderGear() {
+            const grid = document.getElementById('gear-grid');
+            const filtered = currentGearFilter === 'all'
+                ? GEAR_ITEMS
+                : GEAR_ITEMS.filter(item => item.category === currentGearFilter);
+
+            grid.innerHTML = filtered.map(item => `
+                <div class="bg-white dark:bg-stone-900 rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 shadow-sm hover:border-forest-400 dark:hover:border-forest-600 transition-colors flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-forest-50 dark:bg-forest-900/50 text-forest-700 dark:text-forest-300 text-[11px] font-semibold">
+                                ${escapeHtml(item.category)}
+                            </span>
+                            <span class="text-xs text-stone-400 font-medium">${escapeHtml(item.weight)}</span>
+                        </div>
+                        <p class="text-xs text-stone-500 dark:text-stone-400 font-medium">${escapeHtml(item.brand)}</p>
+                        <h3 class="text-base font-bold text-stone-900 dark:text-white mt-0.5">${escapeHtml(item.name)}</h3>
+                        <p class="text-xs text-stone-600 dark:text-stone-400 mt-2.5 leading-relaxed">${escapeHtml(item.review)}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800 text-xs text-amber-500 tracking-wider">
+                        ${item.rating}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.querySelectorAll('.gear-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                currentGearFilter = tab.dataset.gearCat;
+                document.querySelectorAll('.gear-tab').forEach(t => {
+                    t.className = 'gear-tab px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors';
+                });
+                tab.className = 'gear-tab px-4 py-2 rounded-xl text-sm font-medium bg-stone-900 dark:bg-white text-white dark:text-stone-900 transition-colors';
+                renderGear();
+            });
+        });
+
+        // ==========================================
+        // 7. 인터랙티브 체크리스트
+        // ==========================================
+        function renderChecklist() {
+            const listEl = document.getElementById('checklist-items');
+            const total = checklist.length;
+            const done = checklist.filter(item => item.checked).length;
+            const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+            document.getElementById('checklist-progress-text').textContent = `${percent}% (${done}/${total})`;
+            document.getElementById('checklist-progress-bar').style.width = `${percent}%`;
+
+            if (total === 0) {
+                listEl.innerHTML = `<li class="text-center py-6 text-sm text-stone-400">준비물을 추가해 보세요!</li>`;
+                return;
+            }
+
+            listEl.innerHTML = checklist.map(item => `
+                <li class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-sand-50 dark:bg-stone-800/60 border border-stone-200/60 dark:border-stone-700/60 transition-all">
+                    <label class="flex items-center gap-3 cursor-pointer flex-1 select-none">
+                        <input 
+                            type="checkbox" 
+                            ${item.checked ? 'checked' : ''} 
+                            onchange="toggleCheckItem(${item.id})"
+                            class="w-5 h-5 rounded-md accent-forest-700 cursor-pointer"
+                        >
+                        <span class="text-sm ${item.checked ? 'line-through text-stone-400 dark:text-stone-500' : 'text-stone-800 dark:text-stone-200 font-medium'}">
+                            ${escapeHtml(item.text)}
+                        </span>
+                    </label>
+                    <button 
+                        type="button" 
+                        onclick="deleteCheckItem(${item.id})" 
+                        aria-label="항목 삭제"
+                        class="p-1.5 rounded-lg text-stone-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors text-xs"
+                    >
+                        삭제
+                    </button>
+                </li>
+            `).join('');
+        }
+
+        window.toggleCheckItem = function(id) {
+            const item = checklist.find(i => i.id === id);
+            if (item) {
+                item.checked = !item.checked;
+                saveStorage('forest_checklist', checklist);
+                renderChecklist();
+            }
+        };
+
+        window.deleteCheckItem = function(id) {
+            checklist = checklist.filter(i => i.id !== id);
+            saveStorage('forest_checklist', checklist);
+            renderChecklist();
+            showToast('항목이 삭제되었습니다.');
+        };
+
+        document.getElementById('add-checklist-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('new-checklist-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            checklist.push({ id: Date.now(), text, checked: false });
+            saveStorage('forest_checklist', checklist);
+            input.value = '';
+            renderChecklist();
+            showToast('🎒 준비물이 추가되었습니다.');
+        });
+
+        document.getElementById('reset-checklist-btn').addEventListener('click', () => {
+            checklist = checklist.map(item => ({ ...item, checked: false }));
+            saveStorage('forest_checklist', checklist);
+            renderChecklist();
+            showToast('체크 표시가 모두 초기화되었습니다.');
+        });
+
+        // ==========================================
+        // 8. 방명록 렌더링 및 등록
+        // ==========================================
+        function renderGuestbook() {
+            const listEl = document.getElementById('guestbook-list');
+            listEl.innerHTML = guestbook.map(entry => `
+                <div class="bg-white dark:bg-stone-900 rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-full bg-forest-100 dark:bg-forest-900 text-forest-800 dark:text-forest-200 text-xs font-bold flex items-center justify-center">
+                                ${escapeHtml(entry.name.charAt(0))}
+                            </span>
+                            <span class="font-bold text-sm text-stone-900 dark:text-white">${escapeHtml(entry.name)}</span>
+                            ${entry.spot ? `<span class="px-2.5 py-0.5 rounded-full bg-sand-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 text-[11px]">📍 ${escapeHtml(entry.spot)}</span>` : ''}
+                        </div>
+                        <span class="text-xs text-stone-400">${escapeHtml(entry.date)}</span>
+                    </div>
+                    <p class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed pl-9">${escapeHtml(entry.message)}</p>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('guestbook-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('gb-name').value.trim();
+            const spot = document.getElementById('gb-spot').value.trim();
+            const message = document.getElementById('gb-message').value.trim();
+            if (!name || !message) return;
+
+            const today = new Date().toISOString().split('T')[0];
+            guestbook.unshift({ id: Date.now(), name, spot, message, date: today });
+            saveStorage('forest_guestbook', guestbook);
+            e.target.reset();
+            renderGuestbook();
+            showToast('🔥 따뜻한 방명록이 등록되었습니다!');
+        });
+
+        // ==========================================
+        // 9. 초기 실행
+        // ==========================================
+        renderLogs();
+        renderGear();
+        renderChecklist();
+        renderGuestbook();
+    </script>
+</body>
+</html>
